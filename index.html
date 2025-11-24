@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Esfiharia Sabor - Delivery</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" crossorigin href="https://fonts.gstatic.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+    <style>
+      /* MUDANÇA AQUI: --bg-light agora é #ffffff (branco) para unificar a cor */
+      :root{--primary:#f45925;--bg-light:#ffffff;--bg-dark:#221410}
+      
+      body{font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;background-color: var(--bg-light);}
+      .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+      .hide-scrollbar::-webkit-scrollbar{display:none}
+      .hide-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+      .fade-in { animation: fadeIn 0.5s ease-in-out; }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+      .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    </style>
+  </head>
+  <body class="text-[#181311]">
+    <div class="w-full max-w-5xl mx-auto min-h-screen flex flex-col bg-white overflow-hidden relative border-x border-gray-50">
+      
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm p-4 flex items-center justify-between border-b shadow-sm">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="showSection('home-section')">
+          <span class="material-symbols-outlined text-3xl text-[#f45925]">local_pizza</span>
+          <h1 class="text-lg font-bold text-[#f45925]">Esfiharia Sabor</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-menu" class="hidden md:block px-3 py-1 rounded-full text-sm font-semibold text-gray-600 hover:bg-gray-100">Cardápio</button>
+          <button id="btn-cart" class="relative p-2 rounded-full hover:bg-gray-100 transition" aria-label="Carrinho">
+            <span class="material-symbols-outlined text-2xl text-gray-700">shopping_cart</span>
+            <span id="cart-count" class="hidden absolute top-0 right-0 bg-[#f45925] text-white rounded-full text-[10px] w-5 h-5 flex items-center justify-center font-bold shadow-sm">0</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 overflow-y-auto bg-white">
+        
+        <section id="home-section" class="space-y-6 p-4 pb-20 bg-white">
+          <div class="flex flex-col items-center text-center pt-10">
+            <img src="https://t4.ftcdn.net/jpg/04/30/70/67/360_F_430706799_y9oKooR7hz7vYb8qm7e9gRUZkID0PfYD.jpg" 
+                 class="w-40 h-40 rounded-full object-cover shadow-xl border-4 border-white mb-6" alt="Logo">
+            
+            <h2 class="text-3xl font-extrabold text-gray-800 tracking-tight">O Verdadeiro Sabor<br>da Esfiha!</h2>
+            <p class="text-gray-500 pt-3 px-4 leading-relaxed max-w-md">Massas frescas, recheios generosos e entrega rápida no conforto da sua casa.</p>
+          </div>
+          <div class="pt-4 px-4 max-w-md mx-auto">
+            <button id="cta-menu" class="w-full bg-[#f45925] hover:bg-[#d6421b] text-white rounded-2xl py-4 font-bold text-lg shadow-lg shadow-orange-200 transition-all transform hover:scale-[1.02]">
+              Fazer Pedido Delivery
+            </button>
+          </div>
+        </section>
+
+        <section id="menu-section" class="hidden flex flex-col h-full">
+          <div class="sticky top-0 z-20 bg-white/95 backdrop-blur pt-4 pb-4 px-4 border-b border-gray-200">
+            <div class="flex gap-2 overflow-x-auto hide-scrollbar justify-start md:justify-center">
+              <button data-category="salgadas" class="cat-btn px-6 py-2 rounded-full bg-[#f45925] text-white text-sm font-bold whitespace-nowrap shadow-md transition-all">Salgadas</button>
+              <button data-category="doces" class="cat-btn px-6 py-2 rounded-full bg-white text-gray-600 text-sm font-bold whitespace-nowrap shadow-sm border border-gray-200 hover:bg-gray-50 transition-all">Doces</button>
+              <button data-category="bebidas" class="cat-btn px-6 py-2 rounded-full bg-white text-gray-600 text-sm font-bold whitespace-nowrap shadow-sm border border-gray-200 hover:bg-gray-50 transition-all">Bebidas</button>
+              <button data-category="combos" class="cat-btn px-6 py-2 rounded-full bg-white text-gray-600 text-sm font-bold whitespace-nowrap shadow-sm border border-gray-200 hover:bg-gray-50 transition-all">Combos</button>
+            </div>
+          </div>
+
+          <div id="products" class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 pb-32 max-w-4xl mx-auto w-full"></div>
+        </section>
+
+        <section id="cart-section" class="hidden p-4 pb-20 max-w-2xl mx-auto">
+          <div class="flex items-center gap-2 mb-6 cursor-pointer" onclick="showSection('menu-section')">
+             <span class="material-symbols-outlined text-gray-500">arrow_back</span>
+             <h2 class="text-2xl font-bold">Seu Pedido</h2>
+          </div>
+          
+          <div id="cart-items" class="space-y-3 mb-8"></div>
+          
+          <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100">
+            <div class="flex justify-between mb-2 text-gray-600">
+              <span>Subtotal</span>
+              <span id="subtotal" class="font-semibold">R$ 0,00</span>
+            </div>
+            <div class="flex justify-between mb-6 pt-4 border-t border-gray-100">
+              <span class="text-xl font-bold text-gray-800">Total (sem taxa)</span>
+              <span id="total" class="text-2xl font-bold text-[#f45925]">R$ 0,00</span>
+            </div>
+            
+            <div class="space-y-4 mb-6 border-t pt-4">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="material-symbols-outlined text-[#f45925]">motorcycle</span>
+                <h3 class="font-bold text-gray-800">Dados de Entrega</h3>
+              </div>
+
+              <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1">Seu Nome <span class="text-red-500">*</span></label>
+                <input id="customer-name" type="text" class="w-full rounded-xl border-gray-300 bg-gray-50 focus:bg-white shadow-sm focus:border-[#f45925] focus:ring-[#f45925] py-3" placeholder="Digite seu nome" />
+              </div>
+
+              <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1">CEP <span class="text-red-500">*</span></label>
+                <input id="address-cep" type="text" onblur="buscarCep()" maxlength="9" class="w-full rounded-xl border-gray-300 bg-gray-50 focus:bg-white shadow-sm focus:border-[#f45925] focus:ring-[#f45925] py-3 text-lg transition-all" placeholder="00000-000" />
+                <p id="cep-error" class="text-xs text-red-500 mt-1 hidden">CEP não encontrado.</p>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3">
+                <div class="col-span-2">
+                  <label class="block text-sm font-bold text-gray-700 mb-1">Rua <span class="text-red-500">*</span> </label>
+                  <input id="address-street" type="text" class="w-full rounded-xl border-gray-300 bg-gray-100 text-gray-500 transition-all" readonly placeholder="Rua..." />
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-gray-700 mb-1">Número <span class="text-red-500">*</span></label>
+                  <input id="address-number" type="number" class="w-full rounded-xl border-gray-300 bg-gray-50 focus:bg-white shadow-sm focus:border-[#f45925] focus:ring-[#f45925]" placeholder="Ex: 10" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-sm font-bold text-gray-700 mb-1">Bairro <span class="text-red-500">*</span></label>
+                  <input id="address-district" type="text" class="w-full rounded-xl border-gray-300 bg-gray-100 text-gray-500 transition-all" readonly placeholder="Bairro" />
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-gray-700 mb-1">Cidade <span class="text-red-500">*</span></label>
+                  <input id="address-city" type="text" class="w-full rounded-xl border-gray-300 bg-gray-100 text-gray-500" readonly placeholder="Cidade" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1">Complemento / Ponto de Ref. <span class="text-red-500">*</span></label>
+                <input id="address-complement" type="text" class="w-full rounded-xl border-gray-300 bg-gray-50 focus:bg-white shadow-sm focus:border-[#f45925] focus:ring-[#f45925] py-2" placeholder="Ex: Apto 102, Fundo, Casa Azul" />
+              </div>
+
+              <div class="border-t pt-4 mt-2">
+                 <div class="flex items-center gap-2 mb-2">
+                    <span class="material-symbols-outlined text-[#f45925]">payments</span>
+                    <h3 class="font-bold text-gray-800">Pagamento</h3>
+                 </div>
+                 <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Forma de Pagamento <span class="text-red-500">*</span></label>
+                    <select id="payment-method" onchange="toggleTroco()" class="w-full rounded-xl border-gray-300 bg-gray-50 focus:bg-white shadow-sm focus:border-[#f45925] focus:ring-[#f45925] py-3 text-lg">
+                        <option value="" disabled selected>Selecione...</option>
+                        <option value="Pix">Pix</option>
+                        <option value="Cartão de Crédito">Cartão de Crédito</option>
+                        <option value="Cartão de Débito">Cartão de Débito</option>
+                        <option value="Dinheiro">Dinheiro</option>
+                    </select>
+                 </div>
+                 
+                 <div id="troco-div" class="hidden mt-3 fade-in">
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Precisa de troco para quanto?</label>
+                    <input id="troco-valor" type="text" class="w-full rounded-xl border-gray-300 bg-gray-50 focus:bg-white shadow-sm focus:border-[#f45925] focus:ring-[#f45925] py-3" placeholder="Ex: R$ 50,00" />
+                 </div>
+              </div>
+            </div>
+
+            <button id="send-order" class="w-full bg-[#25D366] hover:bg-[#1ebc57] text-white py-4 rounded-xl font-bold text-lg shadow-lg shadow-green-100 flex items-center justify-center gap-2 transition-transform active:scale-95">
+                <span class="material-symbols-outlined">send</span>
+                Enviar Pedido via WhatsApp
+            </button>
+          </div>
+        </section>
+
+        <section id="confirmation-section" class="hidden p-4 flex flex-col items-center justify-center min-h-[60vh] text-center bg-white">
+            <div class="w-24 h-24 rounded-full bg-green-100 flex items-center justify-center mb-6 animate-bounce">
+              <span class="material-symbols-outlined text-green-600 text-5xl">check</span>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Pedido Gerado!</h2>
+            <p class="text-gray-500 mb-8 max-w-xs mx-auto">Seu pedido foi aberto no WhatsApp. Confirme o envio da mensagem para confirmarmos a taxa de entrega.</p>
+            <button onclick="window.location.reload()" class="px-8 py-3 border border-gray-300 rounded-xl font-bold text-gray-600 hover:bg-gray-50 transition">
+              Fazer Novo Pedido
+            </button>
+        </section>
+      </main>
+
+      <div id="floating-cart" class="fixed bottom-4 left-4 right-4 z-40 hidden md:max-w-sm md:mx-auto">
+        <button onclick="showSection('cart-section')" class="w-full bg-[#f45925] hover:bg-[#d6421b] text-white p-4 rounded-2xl shadow-2xl flex items-center justify-between transition-all transform hover:scale-[1.02] active:scale-95">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" id="float-count">0</div>
+                <span class="font-bold text-lg">Ver Carrinho</span>
+            </div>
+            <span class="font-bold text-lg" id="float-total">R$ 0,00</span>
+        </button>
+      </div>
+
+      <div id="toast" class="fixed bottom-24 left-1/2 transform -translate-x-1/2 bg-gray-900/90 backdrop-blur text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 transition-all duration-300 opacity-0 translate-y-10 z-50 pointer-events-none">
+        <span class="material-symbols-outlined text-green-400">check_circle</span>
+        <span id="toast-msg" class="font-medium text-sm">Item adicionado!</span>
+      </div>
+    </div>
+
+    <script>
+      // ================= CONFIGURAÇÃO =================
+      const WHATSAPP_PHONE = "5535984687353"; 
+      // ================================================
+
+      // --- IMAGENS ---
+      // salgadas
+      const imgCarne = 'https://img.saborosos.com.br/imagens/esfiha-aberta-de-carne-640x480.jpg'; 
+      const imgQueijo = 'https://imagem.band.com.br/12/f_355412.jpg'; 
+      const imgFrango = 'https://i.ytimg.com/vi/XnLBZe6zm_Q/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLAciWeLchSAdPcvX7poNmoVqbN3ZQ';
+      const imgBacon = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjenEPWNwsFz4sCVoT5NewpyN54Geuupo0KA&s'
+      const imgCalabresa = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSmZQ6bVwC_0ZS_ZMh74nd29pYH8BpwUX7oiA&s';
+      const imgAtum = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjnRnuMaSsR1Gq6y61DgHj6QZnRbd047u45A&s';
+      const imgBrocolis = 'https://assets.bibliotecaportatil.com.br/1189/produtos/5-esfiha-aberta-de-brocolis-com-catupiry.jpeg';
+      const imgCarneSeca = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRbSU3EkqWoI4RBE-URgmkvoZy7tXxdHj0p3qcnlzLJ06pH-1DQk7kjIiGN4Vb51cSs_fM&usqp=CAU';
+      const imgPalmito = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSOQJmYHP3-zMQbVs04kfIyi6wfca8iBQd6AtZwxwfzibltvkp6rAD1g_xo2ZfgXoaB8o&usqp=CAU';
+      const imgQuatroQueijos = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS5r3fYXBvjCG2jd-zRUa44w8ai_fvok3RHRejXubYod0q2ZJoMcsciG4xbe-NfpEDXzZc&usqp=CAU';
+
+      // doces
+      const imgDoceChoc = 'https://pontoesfihacampo.konor.app/_core/_uploads/84/2022/08/1338050822973bfjeich.jpg'; 
+      const imgRomeuJulieta ='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKZTvVKx4hDMJ6Aoz-fllAhuVXU0KUJJzFxQ&s';
+      const imgChocolateBranco = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdq6AiGpigfV6cQXPlGbIX6jUNONqXx3Qu1w&s';
+      const imgPrestigio = 'https://painel.b2f.app/img/estab/f36ac5d3-6d2d-44d7-9ca5-645bcfd58c54/galeria/whatsapp_image_20250331__65d21aa9-5f4c-4e99-afa8-f0529ce1d49f.jpg';
+      const imgConfete ='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9o26pNj2GNsMGTJtEv_dDER31Gn3SPv7pXw&s';
+      const imgBananaCanela = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZHpW4AiUf_wbBNZhqPeE_5SUiLb26xGQXIA&s';
+      const imgDoceLeite = 'https://static.expressodelivery.com.br/imagens/produtos/418984/180/Expresso-Delivery_70e308fbe02cd5e291d111d43947e558.jpg';
+      const imgChocMorango = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMIGBjcPgGo9_oR_yb7AMOf8VOJAXaHeF00L4cYDy9zoHKqgDyL_QivBWxZ2y3qZjL184&usqp=CAU';
+      const imgPaçoca = 'https://imagens.jotaja.com/produtos/c26b36b2-c925-46a3-980e-6471f2f479e6.jpg';
+      const imgNutella = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTES5vX-SCBIXKjrrhsFZ1qX5-1Foiwfpd2RpZZ5HYM64gt6_EF9BnUOcM5d3KZ9nySk7w&usqp=CAU';
+
+
+      // bebidas
+      const imgRefriCoca = 'https://alloydeliveryimages.s3.sa-east-1.amazonaws.com/item_images/2649/63813815094641cpzf.webp'; 
+      const imgRefriPepsi = 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Vintage_Pepsi_Bottle_Novelty_Transistor_Radio_By_Radio_Shack%2C_Cat._No._12-957%2C_AM_Band%2C_9.5_Inches_Tall%2C_Made_In_Hong_Kong%2C_Circa_1982_%2849450211456%29.jpg/250px-Vintage_Pepsi_Bottle_Novelty_Transistor_Radio_By_Radio_Shack%2C_Cat._No._12-957%2C_AM_Band%2C_9.5_Inches_Tall%2C_Made_In_Hong_Kong%2C_Circa_1982_%2849450211456%29.jpg' ;
+      const imgRefriGuarana = 'https://mentemarca.com/wp-content/uploads/2025/07/litrinho-na-mao-feed-885x1024.webp';
+      const imgRefriFantaLaranja = 'https://thumbs.dreamstime.com/b/frasco-de-ffnta-budapest-hungary-circa-garrafa-refrigerante-carbonado-laranja-fanta-numa-vidro-pequena-172835371.jpg';
+      const aguaComGás = 'https://admin.cnnbrasil.com.br/wp-content/uploads/sites/12/2025/01/agua-com-gas.jpg?w=1200&h=900&crop=1';
+      const aguaSemGás = 'https://andinacocacola.vtexassets.com/arquivos/ids/157883/113325_COCA---Crystal500ml-SemGas.jpg?v=638412015595530000';
+      const sucoLaranja = 'https://s2.glbimg.com/E1WXXtiXeTi1DyT5Y1O3uf2DICs=/e.glbimg.com/og/ed/f/original/2019/01/15/31617293018_896bf29d55_k.jpg';
+      const sucoLimão = 'https://www.solufition.com.br/img/users/1/dUoxdJhQSrlEcCs2xUfhcWeaTVadbqy8wN6u9dxJ.jpg';
+      const sucoMamao = 'https://www.graciemag.com/wp-content/uploads/2014/01/papaya-1024x726.jpg';
+      const cervejaHeiniken = 'https://images.unsplash.com/photo-1599419685838-28e405ea05b9?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8aGVpbmVrZW58ZW58MHx8MHx8fDA%3D';
+      const chop = 'https://cdn.awsli.com.br/600x450/2613/2613735/produto/220435192/chopp-m07cjb58az.JPG';
+
+      // --- Combos ---
+      const imgComboIndividual = 'https://cdn.neemo.com.br/uploads/item/photo/2389566/photo1715179540.jpeg.webp';
+      const imgComboCasal = 'https://img.deliverydireto.com.br/unsafe/origxorig/https://duisktnou8b89.cloudfront.net/img/items/combo-com-10-esfihas-salgadas-5-off6848a1fb87361.jpg'; 
+      const imgComboFamilia = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsgbK5qHsKO6dBDaqJMNPbbA7RJ1A7sd7Y_sVYrARH1-GBp0cf8r1mlqF25y1oBSRO3iM&usqp=CAU'; 
+      const imgComboDegus = 'https://img.deliverydireto.com.br/unsafe/origxorig/https://duisktnou8b89.cloudfront.net/img/items/67e16bc12d9fe.png'; 
+      const imgComboKids = 'https://cdn.neemo.com.br/uploads/item/photo/2521155/photo1728520664.jpeg.webp'; 
+      
+      
+      const products = [
+        // --- SALGADAS ---
+        { id: 'salg1', category: 'salgadas', name: 'Carne Tradicional', price: 4.50, desc: 'Carne moída temperada com limão, tomate e cebola.', img: imgCarne },
+        { id: 'salg2', category: 'salgadas', name: 'Queijo', price: 4.50, desc: 'Mussarela derretida com orégano.', img: imgQueijo },
+        { id: 'salg3', category: 'salgadas', name: 'Calabresa', price: 4.50, desc: 'Calabresa fatiada com cebola.', img: imgCalabresa },
+        { id: 'salg4', category: 'salgadas', name: 'Frango c/ Catupiry', price: 5.50, desc: 'Frango desfiado com Catupiry original.', img: imgFrango },
+        { id: 'salg5', category: 'salgadas', name: 'Bacon', price: 5.50, desc: 'Mussarela com pedaços crocantes de bacon.', img: imgBacon },
+        { id: 'salg6', category: 'salgadas', name: 'Carne Seca', price: 6.00, desc: 'Carne seca desfiada com cream cheese.', img: imgCarneSeca },
+        { id: 'salg7', category: 'salgadas', name: 'Atum', price: 6.00, desc: 'Atum sólido com cebola e mussarela.', img: imgAtum },
+        { id: 'salg8', category: 'salgadas', name: 'Palmito', price: 6.00, desc: 'Palmito picado com mussarela.', img: imgPalmito },
+        { id: 'salg9', category: 'salgadas', name: 'Quatro Queijos', price: 6.50, desc: 'Mussarela, provolone, parmesão e catupiry.', img: imgQuatroQueijos },
+        { id: 'salg10', category: 'salgadas', name: 'Brócolis', price: 5.50, desc: 'Brócolis refogado ao alho com queijo.', img: imgBrocolis },
+
+        // --- DOCES ---
+        { id: 'doce1', category: 'doces', name: 'Chocolate Ao Leite', price: 7.00, desc: 'Chocolate cremoso derretido.', img: imgDoceChoc },
+        { id: 'doce2', category: 'doces', name: 'Chocolate Branco', price: 7.00, desc: 'Chocolate branco nobre.', img: imgChocolateBranco },
+        { id: 'doce3', category: 'doces', name: 'Romeu e Julieta', price: 7.50, desc: 'Goiabada com queijo minas.', img: imgRomeuJulieta },
+        { id: 'doce4', category: 'doces', name: 'Prestígio', price: 7.50, desc: 'Chocolate com coco ralado.', img: imgPrestigio },
+        { id: 'doce5', category: 'doces', name: 'Confete', price: 7.50, desc: 'Chocolate coberto com M&Ms.', img: imgConfete },
+        { id: 'doce6', category: 'doces', name: 'Banana c/ Canela', price: 6.50, desc: 'Banana, açúcar, canela e mussarela.', img: imgBananaCanela },
+        { id: 'doce7', category: 'doces', name: 'Doce de Leite', price: 7.00, desc: 'Doce de leite mineiro.', img: imgDoceLeite },
+        { id: 'doce8', category: 'doces', name: 'Morango c/ Choc', price: 8.50, desc: 'Morangos frescos com chocolate.', img: imgChocMorango },
+        { id: 'doce9', category: 'doces', name: 'Paçoca', price: 7.50, desc: 'Doce de leite com paçoca esfarelada.', img: imgPaçoca },
+        { id: 'doce10', category: 'doces', name: 'Nutella', price: 9.00, desc: 'Pura Nutella original.', img: imgNutella },
+
+        // --- BEBIDAS ---
+        { id: 'beb1', category: 'bebidas', name: 'Coca-Cola', price: 6.00, desc: '350ml', img: imgRefriCoca },
+        { id: 'beb2', category: 'bebidas', name: 'Pepsi', price: 14.00, desc: 'Garrafa', img: imgRefriPepsi },
+        { id: 'beb3', category: 'bebidas', name: 'Guaraná', price: 6.00, desc: '350ml', img: imgRefriGuarana },
+        { id: 'beb4', category: 'bebidas', name: 'Fanta Laranja', price: 12.00, desc: 'Garrafa', img: imgRefriFantaLaranja },
+        { id: 'beb5', category: 'bebidas', name: 'Água s/ Gás', price: 4.00, desc: '500ml', img: aguaSemGás },
+        { id: 'beb6', category: 'bebidas', name: 'Água c/ Gás', price: 4.50, desc: '500ml', img: aguaComGás },
+        { id: 'beb7', category: 'bebidas', name: 'Suco Laranja', price: 9.00, desc: 'Natural 400ml', img: sucoLaranja },
+        { id: 'beb8', category: 'bebidas', name: 'Suco Limão', price: 9.00, desc: 'Natural 400ml', img: sucoLimão },
+        { id: 'beb9', category: 'bebidas', name: 'Suco Mamão', price: 9.00, desc: 'Natural 400ml', img: sucoMamao },
+        { id: 'beb9', category: 'bebidas', name: 'Heineken Long Neck', price: 10.00, desc: '330ml', img: cervejaHeiniken },
+        { id: 'beb10', category: 'bebidas', name: 'Chop', price: 7.00, desc: 'Skol/Brahma 350ml', img: chop },
+
+        // --- COMBOS ---
+        { id: 'com1', category: 'combos', name: 'Combo Individual', price: 25.00, desc: '4 Esfihas Carne + 1 Refri Lata', img: imgComboIndividual},
+        { id: 'com2', category: 'combos', name: 'Combo Casal', price: 45.00, desc: '8 Esfihas (Clássicas) + 1 Refri 2L', img: imgComboCasal },
+        { id: 'com3', category: 'combos', name: 'Combo Família', price: 80.00, desc: '20 Esfihas (15 Salg / 5 Doces) + Refri', img: imgComboFamilia },
+        { id: 'com4', category: 'combos', name: 'Combo Degustação', price: 35.00, desc: '6 Esfihas Gourmet Variadas', img: imgComboDegus },
+        { id: 'com5', category: 'combos', name: 'Combo Kids', price: 22.00, desc: '2 Carne, 1 Chocolate + Suco', img: imgComboKids },
+      ];
+
+      const cart = {};
+
+      function formatPrice(v){ return 'R$ ' + v.toFixed(2).replace('.',','); }
+
+      // --- RENDERIZAÇÃO ---
+      function renderProducts(categoryFilter = 'salgadas'){
+        const container = document.getElementById('products');
+        container.innerHTML = '';
+        
+        const filtered = products.filter(p => p.category === categoryFilter);
+
+        if(filtered.length === 0){
+           container.innerHTML = `<div class="col-span-2 text-center text-gray-400 py-10">Nenhum item encontrado.</div>`;
+           return;
+        }
+
+        filtered.forEach(p => {
+          const card = document.createElement('div');
+          card.className = 'flex flex-row bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden fade-in hover:shadow-md transition-shadow h-36 md:h-40';
+          card.innerHTML = `
+            <img src="${p.img}" 
+                 alt="${p.name}"
+                 onerror="this.onerror=null; this.src='https://placehold.co/300x300?text=Foto+Indisponível';"
+                 class="w-28 md:w-36 h-full object-cover shrink-0 bg-gray-200">
+            
+            <div class="flex-1 p-3 flex flex-col justify-between relative min-w-0">
+              <div>
+                <h3 class="font-bold text-gray-800 leading-tight text-base truncate">${p.name}</h3>
+                <p class="text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed">${p.desc}</p>
+              </div>
+              <div class="flex items-center justify-between mt-2">
+                <span class="font-bold text-[#f45925] text-lg">${formatPrice(p.price)}</span>
+                <button onclick="addToCart('${p.id}')" class="bg-gray-50 hover:bg-[#f45925] hover:text-white text-[#f45925] border border-gray-200 hover:border-[#f45925] rounded-lg px-3 py-1.5 text-sm font-bold transition-all">
+                  Adicionar
+                </button>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      function updateCartCount(){
+        const items = Object.values(cart);
+        const count = items.reduce((s,i)=>s+i.qty,0);
+        const total = items.reduce((s,i)=>s+(i.price*i.qty),0);
+
+        // Atualiza badge do header
+        const badge = document.getElementById('cart-count');
+        badge.textContent = count;
+        badge.classList.toggle('hidden', count === 0);
+
+        // Atualiza botão flutuante
+        const floatBtn = document.getElementById('floating-cart');
+        const floatCount = document.getElementById('float-count');
+        const floatTotal = document.getElementById('float-total');
+
+        if(count > 0){
+            floatBtn.classList.remove('hidden');
+            floatCount.textContent = count;
+            floatTotal.textContent = formatPrice(total);
+        } else {
+            floatBtn.classList.add('hidden');
+        }
+      }
+
+      function showToast(msg){
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toast-msg');
+        toastMsg.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-10');
+        setTimeout(() => {
+           toast.classList.add('opacity-0', 'translate-y-10');
+        }, 2000);
+      }
+
+      // --- LOGICA DO CARRINHO ---
+      window.addToCart = function(id){
+        const p = products.find(x=>x.id===id);
+        if(!p) return;
+        if(!cart[id]) cart[id] = { ...p, qty: 1 };
+        else cart[id].qty++;
+        
+        updateCartCount();
+        showToast(`+1 ${p.name}`);
+      }
+
+      function renderCart(){
+        const el = document.getElementById('cart-items');
+        el.innerHTML = '';
+        const items = Object.values(cart);
+        
+        // Esconde o botão flutuante quando estiver DENTRO do carrinho
+        document.getElementById('floating-cart').classList.add('hidden');
+
+        if(items.length===0){ 
+            el.innerHTML = `<div class="flex flex-col items-center justify-center py-12 text-gray-400 space-y-3">
+              <span class="material-symbols-outlined text-4xl opacity-50">shopping_basket</span>
+              <p>Seu carrinho está vazio.</p>
+            </div>`; 
+            document.getElementById('subtotal').textContent = 'R$ 0,00';
+            document.getElementById('total').textContent = 'R$ 0,00';
+            return; 
+        }
+
+        let subtotal = 0;
+        items.forEach(item=>{
+          subtotal += item.price * item.qty;
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-3 bg-white p-2 rounded-xl border border-gray-100 shadow-sm';
+          row.innerHTML = `
+            <img src="${item.img}" 
+                 onerror="this.src='https://placehold.co/100x100?text=No+Img'"
+                 class="w-16 h-16 object-cover rounded-lg shrink-0 bg-gray-200">
+            
+            <div class="flex-1 min-w-0">
+              <div class="font-bold text-gray-800 text-sm truncate">${item.name}</div>
+              <div class="text-xs text-[#f45925] font-semibold mt-0.5">${formatPrice(item.price)}</div>
+            </div>
+            <div class="flex items-center gap-2 bg-gray-50 rounded-lg p-1">
+              <button onclick="changeQty('${item.id}', -1)" class="w-7 h-7 flex items-center justify-center bg-white rounded shadow-sm text-gray-600 font-bold text-lg hover:bg-gray-100">-</button>
+              <span class="font-medium text-sm w-5 text-center">${item.qty}</span>
+              <button onclick="changeQty('${item.id}', 1)" class="w-7 h-7 flex items-center justify-center bg-[#f45925] text-white rounded shadow-sm font-bold text-lg hover:bg-[#d6421b]">+</button>
+            </div>
+          `;
+          el.appendChild(row);
+        });
+        document.getElementById('subtotal').textContent = formatPrice(subtotal);
+        document.getElementById('total').textContent = formatPrice(subtotal);
+      }
+
+      window.changeQty = function(id, delta){
+        if(cart[id]){ 
+            cart[id].qty += delta; 
+            if(cart[id].qty <= 0) delete cart[id]; 
+            renderCart(); 
+            // Pequeno hack: atualiza badge, mas força esconder o flutuante pq estamos no carrinho
+            updateCartCount();
+            document.getElementById('floating-cart').classList.add('hidden');
+        }
+      }
+
+      // --- NAVEGAÇÃO ---
+      window.showSection = function(id){
+        ['home-section','menu-section','cart-section','confirmation-section'].forEach(s=>{
+          document.getElementById(s).classList.toggle('hidden', s!==id);
+        });
+        window.scrollTo(0,0);
+        
+        if(id === 'menu-section') {
+            renderProducts('salgadas'); 
+            updateCartCount(); 
+        }
+        if(id === 'cart-section') renderCart();
+        if(id === 'home-section') document.getElementById('floating-cart').classList.add('hidden');
+      }
+
+      // Eventos
+      document.getElementById('cta-menu').onclick = ()=> showSection('menu-section');
+      document.getElementById('btn-menu').onclick = ()=> showSection('menu-section');
+      document.getElementById('btn-cart').onclick = ()=> showSection('cart-section');
+
+      // Filtros
+      const tabs = document.querySelectorAll('.cat-btn');
+      tabs.forEach(btn => {
+        btn.onclick = () => {
+          tabs.forEach(t => {
+            t.classList.remove('bg-[#f45925]', 'text-white', 'shadow-md');
+            t.classList.add('bg-white', 'text-gray-600', 'border', 'border-gray-200');
+          });
+          btn.classList.remove('bg-white', 'text-gray-600', 'border', 'border-gray-200');
+          btn.classList.add('bg-[#f45925]', 'text-white', 'shadow-md');
+          renderProducts(btn.dataset.category);
+        }
+      });
+
+      // --- CONTROLE DE PAGAMENTO E TROCO ---
+      window.toggleTroco = function() {
+        const metodo = document.getElementById('payment-method').value;
+        const divTroco = document.getElementById('troco-div');
+        if (metodo === 'Dinheiro') {
+            divTroco.classList.remove('hidden');
+        } else {
+            divTroco.classList.add('hidden');
+            document.getElementById('troco-valor').value = ''; // Limpa valor se mudar opção
+        }
+      }
+
+      // --- FUNÇÃO PARA BUSCAR CEP AUTOMATICAMENTE ---
+      window.buscarCep = function() {
+        let cep = document.getElementById('address-cep').value.replace(/\D/g, '');
+        
+        if (cep.length === 8) {
+          // Placeholder visual
+          document.getElementById('address-street').value = "...";
+          document.getElementById('address-district').value = "...";
+          document.getElementById('address-city').value = "...";
+          
+          fetch(`https://viacep.com.br/ws/${cep}/json/`)
+            .then(res => res.json())
+            .then(data => {
+              if (!data.erro) {
+                // Atualiza Cidade (Sempre funciona)
+                document.getElementById('address-city').value = `${data.localidade}/${data.uf}`;
+
+                // --- LÓGICA DA RUA ---
+                const streetInput = document.getElementById('address-street');
+                if (data.logradouro) {
+                    streetInput.value = data.logradouro;
+                    streetInput.setAttribute('readonly', true);
+                    streetInput.className = "w-full rounded-xl border-gray-300 bg-gray-100 text-gray-500 transition-all"; 
+                } else {
+                    streetInput.value = "";
+                    streetInput.removeAttribute('readonly');
+                    streetInput.className = "w-full rounded-xl border-gray-300 bg-gray-50 focus:bg-white shadow-sm focus:border-[#f45925] focus:ring-[#f45925] transition-all"; 
+                    streetInput.focus(); // Foca na rua para o cliente digitar
+                }
+
+                // --- LÓGICA DO BAIRRO ---
+                const districtInput = document.getElementById('address-district');
+                if (data.bairro) {
+                    districtInput.value = data.bairro;
+                    districtInput.setAttribute('readonly', true);
+                    districtInput.className = "w-full rounded-xl border-gray-300 bg-gray-100 text-gray-500 transition-all";
+                } else {
+                    districtInput.value = "";
+                    districtInput.removeAttribute('readonly');
+                    districtInput.className = "w-full rounded-xl border-gray-300 bg-gray-50 focus:bg-white shadow-sm focus:border-[#f45925] focus:ring-[#f45925] transition-all";
+                }
+
+                document.getElementById('cep-error').classList.add('hidden');
+                
+                // Se rua veio preenchida, pula pro numero
+                if(data.logradouro) {
+                     document.getElementById('address-number').focus();
+                }
+
+              } else {
+                alert("CEP não encontrado!");
+                document.getElementById('address-street').value = "";
+                document.getElementById('cep-error').classList.remove('hidden');
+              }
+            })
+            .catch(() => alert("Erro ao buscar CEP."));
+        }
+      }
+
+      // --- FINALIZAR PEDIDO (DELIVERY) ---
+      document.getElementById('send-order').onclick = ()=>{
+        const items = Object.values(cart);
+        if(items.length===0){ showToast('Carrinho vazio!'); return; }
+        
+        // Coletar dados do formulário
+        const nome = document.getElementById('customer-name').value.trim();
+        const cep = document.getElementById('address-cep').value.trim();
+        const rua = document.getElementById('address-street').value.trim();
+        const numero = document.getElementById('address-number').value.trim();
+        const bairro = document.getElementById('address-district').value.trim();
+        const complemento = document.getElementById('address-complement').value.trim();
+        const cidade = document.getElementById('address-city').value.trim();
+        
+        // Coletar pagamento
+        const pagamento = document.getElementById('payment-method').value;
+        const troco = document.getElementById('troco-valor').value.trim();
+
+        // Validação Simples
+        if(!nome || !cep || !rua || !numero){ 
+            alert('Por favor, preencha o Nome, CEP e Número para entrega!'); 
+            return; 
+        }
+        if(!pagamento){
+            alert('Por favor, selecione a forma de pagamento!');
+            document.getElementById('payment-method').focus();
+            return;
+        }
+        
+        const totalVal = items.reduce((s,i)=>s + i.qty*i.price,0);
+        
+        // Monta Mensagem para WhatsApp
+        let msg = `*NOVO PEDIDO DELIVERY* 🛵\n`;
+        msg += `*Cliente:* ${nome}\n\n`;
+        
+        msg += `*Itens do Pedido:*\n`;
+        items.forEach(item => {
+            msg += `▪️ ${item.qty}x ${item.name}\n`;
+        });
+        
+        msg += `\n*Total:* ${formatPrice(totalVal)}\n`;
+        msg += `------------------------------\n`;
+        msg += `*Endereço de Entrega:*\n`;
+        msg += `${rua}, ${numero} - ${bairro}\n`;
+        msg += `${cidade}\n`;
+        msg += `CEP: ${cep}\n`;
+        if(complemento) msg += `Obs: ${complemento}\n`;
+        
+        msg += `------------------------------\n`;
+        msg += `*Pagamento:* ${pagamento}\n`;
+        if(pagamento === 'Dinheiro' && troco) {
+            msg += `*Troco para:* ${troco}\n`;
+        }
+        
+        msg += `------------------------------\n`;
+        msg += `Aguardo confirmação e valor da taxa de entrega.`;
+
+        const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
+        
+        // Limpa Carrinho e Redireciona
+        for(const k in cart) delete cart[k]; 
+        updateCartCount();
+        showSection('confirmation-section');
+        
+        window.open(url, '_blank');
+      };
+
+      // Iniciar
+      renderProducts('salgadas');
+    </script>
+  </body>
+</html>
